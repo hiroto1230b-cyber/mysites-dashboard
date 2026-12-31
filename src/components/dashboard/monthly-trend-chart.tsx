@@ -61,10 +61,13 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
         selected === ALL_SITES
           ? Array.from(pvBySite.values()).reduce((sum, v) => sum + v, 0)
           : pvBySite.get(selected) ?? 0;
+      // 記録が無い月は null にして線を途切れさせる(本当に0円だった月と区別するため)
       const revenue =
-        selected === ALL_SITES
-          ? Array.from(revenueBySite.values()).reduce((sum, v) => sum + v, 0)
-          : revenueBySite.get(selected) ?? 0;
+        selected !== ALL_SITES
+          ? revenueBySite.get(selected) ?? null
+          : revenueBySite.size === 0
+            ? null
+            : Array.from(revenueBySite.values()).reduce((sum, v) => sum + v, 0);
 
       return { month: formatMonthLabel(month), pv, revenue };
     });
