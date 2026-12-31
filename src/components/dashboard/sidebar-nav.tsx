@@ -79,7 +79,7 @@ export function MobileNav({ sites }: SidebarNavProps) {
       <Link
         key={href}
         href={href}
-        className={`shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors ${
+        className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm transition-colors ${
           active ? "bg-accent font-medium text-accent-foreground" : "bg-muted/60 text-foreground/80"
         }`}
       >

@@ -153,7 +153,7 @@ export function SiteSettingsDialog({ site, open, onOpenChange }: SiteSettingsDia
             </div>
           </fieldset>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
           <DialogFooter>
             <Button type="submit" disabled={loading}>

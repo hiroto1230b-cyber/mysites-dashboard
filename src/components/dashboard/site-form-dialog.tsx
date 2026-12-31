@@ -121,14 +121,14 @@ export function SiteFormDialog({ site, open, onOpenChange }: SiteFormDialogProps
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
           <DialogFooter className="gap-2 sm:justify-between">
             {isEdit ? (
               <Button
                 type="button"
                 variant="ghost"
-                className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                className="text-red-600 dark:text-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-300"
                 onClick={handleDelete}
                 disabled={loading}
               >

@@ -89,7 +89,7 @@ export default function SignupPage() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+                {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "登録中..." : "登録する"}
                 </Button>

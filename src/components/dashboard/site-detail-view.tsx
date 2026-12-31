@@ -53,7 +53,7 @@ function ChangeBadge({ rate, comparedTo }: { rate: number | null; comparedTo: st
   if (rate === null) {
     return <span className="text-xs text-muted-foreground">{comparedTo} データ不足</span>;
   }
-  const color = rate > 0 ? "text-green-600" : rate < 0 ? "text-red-600" : "text-muted-foreground";
+  const color = rate > 0 ? "text-green-600 dark:text-green-400" : rate < 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground";
   const sign = rate > 0 ? "+" : "";
   return (
     <span className={`text-xs font-medium ${color}`}>
@@ -117,7 +117,7 @@ export function SiteDetailView({ site, pvPeriods }: { site: Site; pvPeriods: Sit
             disabledReason="同期を停止中です。再開してから同期してください"
           />
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`${site.name}のメニュー`} />}>
               <MoreVertical className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

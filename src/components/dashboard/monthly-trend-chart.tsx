@@ -76,7 +76,7 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
         <CardTitle className="text-base font-semibold">月次PV・収益推移</CardTitle>
         {!fixedSiteId && (
           <Select value={selected} onValueChange={(value) => setSelected(value ?? ALL_SITES)}>
-            <SelectTrigger className="w-40" size="sm">
+            <SelectTrigger className="w-40" size="sm" aria-label="表示するサイト">
               <SelectValue>
                 {selected === ALL_SITES ? "全サイト合算" : sites.find((s) => s.id === selected)?.name ?? "全サイト合算"}
               </SelectValue>
@@ -142,7 +142,8 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
                   dataKey="pv"
                   position="top"
                   formatter={(value) => new Intl.NumberFormat("ja-JP").format(Number(value ?? 0))}
-                  style={{ fontSize: 11, fill: "var(--foreground)" }}
+                  // 収益の線と重なっても読めるよう、文字の周りを背景色で縁取る
+                  style={{ fontSize: 11, fill: "var(--foreground)", stroke: "var(--card)", strokeWidth: 4, paintOrder: "stroke" }}
                 />
               </Bar>
               <Line

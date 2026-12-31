@@ -77,6 +77,7 @@ export function SyncButton({
       size={size}
       onClick={handleSync}
       disabled={loading || disabled}
+      aria-label={loading ? "同期中" : label}
       title={disabled ? disabledReason : undefined}
     >
       <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />

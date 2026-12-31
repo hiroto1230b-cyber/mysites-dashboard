@@ -70,7 +70,7 @@ export function KpiSummary(props: KpiSummaryProps) {
                 ? "サイトの「経営設定」でコストを入れると出ます"
                 : `コスト設定済み${props.costConfiguredCount}サイトの合計`,
             valueClassName:
-              props.totalProfit === null ? undefined : props.totalProfit >= 0 ? "text-green-600" : "text-red-600",
+              props.totalProfit === null ? undefined : props.totalProfit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
           },
         ]}
       />

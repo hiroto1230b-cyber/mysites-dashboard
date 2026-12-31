@@ -1,18 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProgressBar } from "@/components/dashboard/progress-bar";
 import { goalProgress, profitSummary } from "@/lib/business";
 import type { Site } from "@/types/site";
 
 const yen = (n: number) => `¥${new Intl.NumberFormat("ja-JP").format(n)}`;
-
-function ProgressBar({ ratio }: { ratio: number }) {
-  const pct = Math.min(Math.max(ratio, 0), 1) * 100;
-  const color = ratio >= 1 ? "bg-green-500" : ratio >= 0.5 ? "bg-primary" : "bg-orange-400";
-  return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-      <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
 
 export function BusinessHealthCard({ site }: { site: Site }) {
   const profit = profitSummary(site);
@@ -35,7 +26,7 @@ export function BusinessHealthCard({ site }: { site: Site }) {
               <div className="flex items-baseline gap-3">
                 <span
                   className={`text-2xl font-semibold tracking-tight ${
-                    profit.profit >= 0 ? "text-green-600" : "text-red-600"
+                    profit.profit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {profit.profit >= 0 ? "+" : "−"}
@@ -46,7 +37,7 @@ export function BusinessHealthCard({ site }: { site: Site }) {
                 </span>
               </div>
               {profit.shortfall === 0 ? (
-                <p className="text-sm text-green-700">黒字です。</p>
+                <p className="text-sm text-green-700 dark:text-green-400">黒字です。</p>
               ) : profit.contractsNeeded !== null ? (
                 <p className="text-sm text-foreground">
                   黒字まで <span className="font-semibold">あと{profit.contractsNeeded}契約</span>

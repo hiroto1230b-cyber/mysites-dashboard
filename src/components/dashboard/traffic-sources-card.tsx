@@ -34,7 +34,7 @@ export function TrafficSourcesCard({ sources }: { sources: TrafficSource[] }) {
                     <span className="shrink-0">
                       <span className="font-medium">{formatNumber(row.visitors)}人</span>
                       {row.signups > 0 && (
-                        <span className="ml-2 text-xs text-green-600">
+                        <span className="ml-2 text-xs text-green-600 dark:text-green-400">
                           登録 {formatNumber(row.signups)}
                           {rate !== null && `(${rate}%)`}
                         </span>

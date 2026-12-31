@@ -74,7 +74,7 @@ export function DailyPvChart({ sites, pvDaily, fixedSiteId }: DailyPvChartProps)
         </Tabs>
         {!fixedSiteId && (
           <Select value={selected} onValueChange={(value) => setSelected(value ?? ALL_SITES)}>
-            <SelectTrigger className="w-40" size="sm">
+            <SelectTrigger className="w-40" size="sm" aria-label="表示するサイト">
               <SelectValue>
                 {selected === ALL_SITES ? "全サイト合算" : sites.find((s) => s.id === selected)?.name ?? "全サイト合算"}
               </SelectValue>

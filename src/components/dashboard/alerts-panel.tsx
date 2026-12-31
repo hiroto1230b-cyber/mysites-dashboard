@@ -4,10 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AlertLevel, DashboardAlert } from "@/lib/alerts";
 
 const LEVEL_STYLE: Record<AlertLevel, { icon: typeof Info; className: string }> = {
-  danger: { icon: CircleAlert, className: "text-red-600" },
+  danger: { icon: CircleAlert, className: "text-red-600 dark:text-red-400" },
   warning: { icon: AlertTriangle, className: "text-orange-500" },
   info: { icon: Info, className: "text-primary" },
-  good: { icon: TrendingUp, className: "text-green-600" },
+  good: { icon: TrendingUp, className: "text-green-600 dark:text-green-400" },
 };
 
 /** 件数が多いと埋もれるので、まず上位だけを見せる */

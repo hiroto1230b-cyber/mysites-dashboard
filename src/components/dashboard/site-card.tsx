@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ProgressBar } from "@/components/dashboard/progress-bar";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { SyncButton } from "@/components/dashboard/sync-button";
 import { SiteFormDialog } from "@/components/dashboard/site-form-dialog";
@@ -40,7 +41,7 @@ function ChangeBadge({ rate, comparedTo }: { rate: number | null; comparedTo: st
   if (rate === null) {
     return <span className="text-[11px] text-muted-foreground">{comparedTo} データ不足</span>;
   }
-  const color = rate > 0 ? "text-green-600" : rate < 0 ? "text-red-600" : "text-muted-foreground";
+  const color = rate > 0 ? "text-green-600 dark:text-green-400" : rate < 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground";
   const sign = rate > 0 ? "+" : "";
   return (
     <span className={`text-[11px] font-medium ${color}`}>
@@ -119,7 +120,7 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
         </div>
 
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8 shrink-0" />}>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`${site.name}のメニュー`} />}>
             <MoreVertical className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -181,7 +182,7 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
               <p className="flex items-baseline justify-between text-xs">
                 <span className="text-muted-foreground">月の損益</span>
                 <span>
-                  <span className={`font-semibold ${profit.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
+                  <span className={`font-semibold ${profit.profit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
                     {profit.profit >= 0 ? "+" : "−"}¥{formatNumber(Math.abs(profit.profit))}
                   </span>
                   {profit.shortfall > 0 && profit.contractsNeeded !== null && (
@@ -197,12 +198,7 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
                     <span>目標 {goal.label}</span>
                     <span>{Math.round((goal.current / goal.target) * 100)}%</span>
                   </p>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full ${goal.current >= goal.target ? "bg-green-500" : "bg-primary"}`}
-                      style={{ width: `${Math.min(goal.current / goal.target, 1) * 100}%` }}
-                    />
-                  </div>
+                  <ProgressBar ratio={goal.current / goal.target} className="h-1.5" />
                 </div>
               )
             )}
@@ -230,7 +226,8 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
           <Button
             variant="ghost"
             size="sm"
-            className="h-auto p-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
+            className="h-auto p-0 touch:pr-3 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
+            aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? (
