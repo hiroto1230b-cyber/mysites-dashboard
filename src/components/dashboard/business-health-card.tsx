@@ -1,11 +1,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/dashboard/progress-bar";
-import { goalProgress, profitSummary } from "@/lib/business";
+import { goalProgress, profitSummary, type CumulativeProfit } from "@/lib/business";
 import type { Site } from "@/types/site";
 
 const yen = (n: number) => `¥${new Intl.NumberFormat("ja-JP").format(n)}`;
 
-export function BusinessHealthCard({ site, oneOff = 0 }: { site: Site; oneOff?: number }) {
+export function BusinessHealthCard({
+  site,
+  oneOff = 0,
+  cumulative,
+}: {
+  site: Site;
+  oneOff?: number;
+  cumulative: CumulativeProfit | null;
+}) {
   const profit = profitSummary(site, oneOff);
   const goals = goalProgress(site);
 
@@ -52,6 +60,32 @@ export function BusinessHealthCard({ site, oneOff = 0 }: { site: Site; oneOff?: 
                 </p>
               )}
             </>
+          )}
+        </section>
+
+        <section className="space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">累計の損益</p>
+          {cumulative ? (
+            <>
+              <p
+                className={`text-2xl font-semibold tracking-tight ${
+                  cumulative.profit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
+                }`}
+              >
+                {cumulative.profit >= 0 ? "+" : "−"}
+                {yen(Math.abs(cumulative.profit))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                収益の記録 {yen(cumulative.revenue)} − コスト {yen(cumulative.cost)}({cumulative.payments}回分)
+                {cumulative.oneOff > 0 && ` − 単発支出 ${yen(cumulative.oneOff)}`}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {profit !== null && site.cost_start_date
+                ? "記録を読み込めなかったため、計算できませんでした。"
+                : "「経営設定」で月額コストと開始日を入れると出ます。"}
+            </p>
           )}
         </section>
 

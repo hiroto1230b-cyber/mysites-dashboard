@@ -7,8 +7,8 @@ import { SiteCard } from "@/components/dashboard/site-card";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { computePvPeriods } from "@/lib/pv";
 import { buildAlerts } from "@/lib/alerts";
-import { PILLAR_LABEL, PILLAR_ORDER, profitSummary } from "@/lib/business";
-import { oneOffThisMonthBySite, todayInJapan } from "@/lib/expenses";
+import { PILLAR_LABEL, PILLAR_ORDER, cumulativeProfit, profitSummary } from "@/lib/business";
+import { oneOffThisMonthBySite } from "@/lib/expenses";
 import type { ExpenseRow, PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
 
 /** 値を報告しているサイトだけを合計する。1つも報告していなければ null(未計測) */
@@ -36,7 +36,7 @@ export default async function DashboardPage() {
         .select("*")
         .gte("date", since.toISOString().slice(0, 10))
         .order("date", { ascending: true }),
-      supabase.from("expenses").select("*").gte("date", `${todayInJapan().slice(0, 7)}-01`),
+      supabase.from("expenses").select("*"),
     ]);
 
   const siteList = (sites ?? []) as Site[];
@@ -53,6 +53,11 @@ export default async function DashboardPage() {
   const oneOffBySite = oneOffThisMonthBySite((expenses ?? []) as ExpenseRow[]);
   const profits = siteList.map((s) => profitSummary(s, oneOffBySite[s.id])).filter((p) => p !== null);
   const totalProfit = profits.length === 0 ? null : profits.reduce((sum, p) => sum + p.profit, 0);
+
+  const cumulatives = siteList
+    .map((s) => cumulativeProfit(s, revenueHistory as RevenueHistoryRow[] | null, expenses as ExpenseRow[] | null))
+    .filter((c) => c !== null);
+  const totalCumulative = cumulatives.length === 0 ? null : cumulatives.reduce((sum, c) => sum + c.profit, 0);
 
   // 柱が1つも設定されていなければ、今まで通り1つの一覧で出す
   const anyPillarSet = siteList.some((s) => s.pillar);
@@ -71,6 +76,8 @@ export default async function DashboardPage() {
         totalRevenue={totalRevenue}
         totalProfit={totalProfit}
         costConfiguredCount={profits.length}
+        totalCumulative={totalCumulative}
+        cumulativeCount={cumulatives.length}
         totalUniqueVisitors={sumReported(siteList, (s) => s.unique_visitors)}
         totalPaidSubscribers={sumReported(siteList, (s) => s.paid_subscribers)}
         totalMrr={sumReported(siteList, (s) => s.mrr)}

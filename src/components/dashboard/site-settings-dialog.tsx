@@ -70,6 +70,7 @@ export function SiteSettingsDialog({ site, open, onOpenChange }: SiteSettingsDia
 
   const [pillar, setPillar] = useState<Pillar | "">(site.pillar ?? "");
   const [monthlyCost, setMonthlyCost] = useState(toText(site.monthly_cost));
+  const [costStart, setCostStart] = useState(site.cost_start_date ?? "");
   const [unitPrice, setUnitPrice] = useState(toText(site.unit_price));
   const [targetPv, setTargetPv] = useState(toText(site.target_pv));
   const [targetRevenue, setTargetRevenue] = useState(toText(site.target_revenue));
@@ -83,6 +84,7 @@ export function SiteSettingsDialog({ site, open, onOpenChange }: SiteSettingsDia
       await updateSiteSettings(site.id, {
         pillar: pillar === "" ? null : pillar,
         monthly_cost: toNumber(monthlyCost),
+        cost_start_date: costStart === "" ? null : costStart,
         unit_price: toNumber(unitPrice),
         target_pv: toNumber(targetPv),
         target_revenue: toNumber(targetRevenue),
@@ -141,6 +143,13 @@ export function SiteSettingsDialog({ site, open, onOpenChange }: SiteSettingsDia
                 value={unitPrice}
                 onChange={setUnitPrice}
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="costStart">月額コストの開始日</Label>
+              <Input id="costStart" type="date" value={costStart} onChange={(e) => setCostStart(e.target.value)} />
+              <p className="text-[11px] text-muted-foreground">
+                累計の損益に使います。毎月この日に払ったものとして数えます
+              </p>
             </div>
           </fieldset>
 

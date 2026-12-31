@@ -1,4 +1,5 @@
-import type { Pillar, Site } from "@/types/site";
+import { todayInJapan } from "@/lib/expenses";
+import type { ExpenseRow, Pillar, RevenueHistoryRow, Site } from "@/types/site";
 
 export const PILLAR_LABEL: Record<Pillar, string> = {
   "1": "柱① 本業",
@@ -57,6 +58,51 @@ export function profitSummary(site: Site, oneOff = 0): ProfitSummary | null {
     shortfall,
     contractsNeeded: unitPrice !== null && unitPrice > 0 ? Math.ceil(shortfall / unitPrice) : null,
   };
+}
+
+/**
+ * 開始日から今日までに月額コストを何回払ったか。初回は開始日、以降は毎月同じ日。
+ * 31日開始のように同じ日が無い月は、その月の末日に払ったとみなす。
+ */
+export function monthlyPaymentCount(startDate: string, today: string): number {
+  const [sy, sm, sd] = startDate.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(ty, tm, 0)).getUTCDate();
+  const months = (ty - sy) * 12 + (tm - sm);
+  return Math.max(months + (td >= Math.min(sd, lastDay) ? 1 : 0), 0);
+}
+
+export interface CumulativeProfit {
+  profit: number;
+  /** 記録されている収益の合計 */
+  revenue: number;
+  /** 払った月額コストの合計(今の月額 × 回数) */
+  cost: number;
+  payments: number;
+  oneOff: number;
+}
+
+/**
+ * これまでの累計の損益。月額コストか開始日が未設定、または記録を読み込めなかったときは null。
+ * 月額の変更履歴は持っていないので、今の月額が最初から続いているものとして計算する。
+ */
+export function cumulativeProfit(
+  site: Site,
+  revenueHistory: RevenueHistoryRow[] | null,
+  expenses: ExpenseRow[] | null,
+  today = todayInJapan()
+): CumulativeProfit | null {
+  const monthly = num(site.monthly_cost);
+  if (monthly === null || !site.cost_start_date || !revenueHistory || !expenses) return null;
+
+  const revenue = revenueHistory.filter((r) => r.site_id === site.id).reduce((sum, r) => sum + r.revenue, 0);
+  const oneOff = expenses
+    .filter((e) => e.site_id === site.id && e.date <= today)
+    .reduce((sum, e) => sum + e.amount, 0);
+  const payments = monthlyPaymentCount(site.cost_start_date, today);
+  const cost = monthly * payments;
+
+  return { profit: revenue - cost - oneOff, revenue, cost, payments, oneOff };
 }
 
 export interface GoalProgress {

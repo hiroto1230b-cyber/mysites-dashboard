@@ -31,6 +31,8 @@ export interface Site {
   // 経営設定(手入力)。未設定は null
   pillar: Pillar | null;
   monthly_cost: number | null;
+  /** 月額コストの支払いが始まった日(YYYY-MM-DD) */
+  cost_start_date: string | null;
   unit_price: number | null;
   target_pv: number | null;
   target_revenue: number | null;

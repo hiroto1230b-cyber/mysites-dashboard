@@ -8,6 +8,7 @@ import { TrafficSourcesCard } from "@/components/dashboard/traffic-sources-card"
 import { BusinessHealthCard } from "@/components/dashboard/business-health-card";
 import { BusinessTrendChart } from "@/components/dashboard/business-trend-chart";
 import { ExpenseList } from "@/components/dashboard/expense-list";
+import { cumulativeProfit } from "@/lib/business";
 import { oneOffThisMonthBySite } from "@/lib/expenses";
 import { computePvPeriods } from "@/lib/pv";
 import type { ExpenseRow, MetricsDailyRow, PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
@@ -56,7 +57,11 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
       <SiteDetailView site={siteRow} pvPeriods={pvPeriods[siteRow.id]} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <BusinessHealthCard site={siteRow} oneOff={oneOff} />
+        <BusinessHealthCard
+          site={siteRow}
+          oneOff={oneOff}
+          cumulative={cumulativeProfit(siteRow, revenueHistory as RevenueHistoryRow[] | null, expenseList)}
+        />
         <BusinessTrendChart rows={metricsList} />
       </div>
 
