@@ -17,6 +17,7 @@ import { ProgressBar } from "@/components/dashboard/progress-bar";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { SyncButton } from "@/components/dashboard/sync-button";
 import { SiteFormDialog } from "@/components/dashboard/site-form-dialog";
+import { ExpenseFormDialog } from "@/components/dashboard/expense-form-dialog";
 import { RevenueFormDialog } from "@/components/dashboard/revenue-form-dialog";
 import { SiteSettingsDialog } from "@/components/dashboard/site-settings-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -65,16 +66,24 @@ function formatDateTime(iso: string | null) {
   });
 }
 
-export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPeriods }) {
+interface SiteCardProps {
+  site: Site;
+  pvPeriods: SitePvPeriods;
+  /** 今月の単発支出の合計 */
+  oneOff?: number;
+}
+
+export function SiteCard({ site, pvPeriods, oneOff = 0 }: SiteCardProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [revenueOpen, setRevenueOpen] = useState(false);
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pvPeriod, setPvPeriod] = useState<PvPeriod>("monthly");
 
   const period = pvPeriods[pvPeriod];
-  const profit = profitSummary(site);
+  const profit = profitSummary(site, oneOff);
   const goals = goalProgress(site);
 
   // サイトが報告している事業指標だけを並べる(報告していない指標は出さない)
@@ -126,6 +135,7 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => setEditOpen(true)}>編集</DropdownMenuItem>
             <DropdownMenuItem onClick={() => setRevenueOpen(true)}>収益を記録</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setExpenseOpen(true)}>支出を記録</DropdownMenuItem>
             <DropdownMenuItem onClick={() => setSettingsOpen(true)}>経営設定(コスト・目標)</DropdownMenuItem>
             <DropdownMenuItem onClick={handleToggleActive}>
               {site.status === "inactive" ? "同期を再開する" : "同期を停止する"}
@@ -135,6 +145,7 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
 
         <SiteFormDialog site={site} open={editOpen} onOpenChange={setEditOpen} />
         <RevenueFormDialog site={site} open={revenueOpen} onOpenChange={setRevenueOpen} />
+        <ExpenseFormDialog site={site} open={expenseOpen} onOpenChange={setExpenseOpen} />
         <SiteSettingsDialog site={site} open={settingsOpen} onOpenChange={setSettingsOpen} />
       </CardHeader>
 
@@ -180,13 +191,19 @@ export function SiteCard({ site, pvPeriods }: { site: Site; pvPeriods: SitePvPer
           <div className="space-y-2 border-t border-border pt-3">
             {profit && (
               <p className="flex items-baseline justify-between text-xs">
-                <span className="text-muted-foreground">月の損益</span>
+                <span className="text-muted-foreground">今月の損益</span>
                 <span>
                   <span className={`font-semibold ${profit.profit >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
                     {profit.profit >= 0 ? "+" : "−"}¥{formatNumber(Math.abs(profit.profit))}
                   </span>
-                  {profit.shortfall > 0 && profit.contractsNeeded !== null && (
-                    <span className="ml-1 text-muted-foreground">(あと{profit.contractsNeeded}契約)</span>
+                  {/* 契約数は毎月の収支の話なので、単発支出が混ざった額の横には出さない */}
+                  {profit.oneOff > 0 ? (
+                    <span className="ml-1 text-muted-foreground">(単発支出 ¥{formatNumber(profit.oneOff)}を含む)</span>
+                  ) : (
+                    profit.shortfall > 0 &&
+                    profit.contractsNeeded !== null && (
+                      <span className="ml-1 text-muted-foreground">(あと{profit.contractsNeeded}契約)</span>
+                    )
                   )}
                 </span>
               </p>

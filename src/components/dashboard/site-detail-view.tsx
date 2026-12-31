@@ -16,6 +16,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { SyncButton } from "@/components/dashboard/sync-button";
 import { SiteFormDialog } from "@/components/dashboard/site-form-dialog";
+import { ExpenseFormDialog } from "@/components/dashboard/expense-form-dialog";
 import { RevenueFormDialog } from "@/components/dashboard/revenue-form-dialog";
 import { SiteSettingsDialog } from "@/components/dashboard/site-settings-dialog";
 import { setSiteActive } from "@/app/dashboard/actions";
@@ -67,6 +68,7 @@ export function SiteDetailView({ site, pvPeriods }: { site: Site; pvPeriods: Sit
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [revenueOpen, setRevenueOpen] = useState(false);
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pvPeriod, setPvPeriod] = useState<PvPeriod>("monthly");
 
@@ -123,6 +125,7 @@ export function SiteDetailView({ site, pvPeriods }: { site: Site; pvPeriods: Sit
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setEditOpen(true)}>編集</DropdownMenuItem>
               <DropdownMenuItem onClick={() => setRevenueOpen(true)}>収益を記録</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setExpenseOpen(true)}>支出を記録</DropdownMenuItem>
               <DropdownMenuItem onClick={() => setSettingsOpen(true)}>経営設定(コスト・目標)</DropdownMenuItem>
               <DropdownMenuItem onClick={handleToggleActive}>
                 {site.status === "inactive" ? "同期を再開する" : "同期を停止する"}
@@ -133,6 +136,7 @@ export function SiteDetailView({ site, pvPeriods }: { site: Site; pvPeriods: Sit
 
         <SiteFormDialog site={site} open={editOpen} onOpenChange={setEditOpen} />
         <RevenueFormDialog site={site} open={revenueOpen} onOpenChange={setRevenueOpen} />
+        <ExpenseFormDialog site={site} open={expenseOpen} onOpenChange={setExpenseOpen} />
         <SiteSettingsDialog site={site} open={settingsOpen} onOpenChange={setSettingsOpen} />
       </div>
 

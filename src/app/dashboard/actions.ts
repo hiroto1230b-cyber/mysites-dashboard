@@ -118,3 +118,42 @@ export async function upsertMonthlyRevenue(siteId: string, yearMonth: string, re
 
   revalidatePath("/dashboard");
 }
+
+export interface ExpenseInput {
+  date: string;
+  amount: number;
+  memo: string;
+}
+
+// 本番では throw したメッセージが画面に届かないため、理由は戻り値で返す
+export async function createExpense(siteId: string, input: ExpenseInput): Promise<{ error?: string }> {
+  const { supabase, user } = await requireUser();
+
+  const memo = input.memo.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { error: "支払った日を入力してください" };
+  if (!Number.isSafeInteger(input.amount) || input.amount <= 0) return { error: "金額は1円以上の整数で入力してください" };
+  if (memo.length === 0 || memo.length > 100) return { error: "内容は1〜100文字で入力してください" };
+
+  const { error } = await supabase
+    .from("expenses")
+    .insert({ site_id: siteId, user_id: user.id, date: input.date, amount: input.amount, memo });
+
+  if (error) {
+    console.error("createExpense", error);
+    return { error: "支出を記録できませんでした" };
+  }
+  revalidatePath("/dashboard", "layout");
+  return {};
+}
+
+export async function deleteExpense(expenseId: string): Promise<{ error?: string }> {
+  const { supabase } = await requireUser();
+
+  const { error } = await supabase.from("expenses").delete().eq("id", expenseId);
+  if (error) {
+    console.error("deleteExpense", error);
+    return { error: "支出を削除できませんでした" };
+  }
+  revalidatePath("/dashboard", "layout");
+  return {};
+}

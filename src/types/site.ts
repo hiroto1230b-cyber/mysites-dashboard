@@ -50,6 +50,17 @@ export interface RevenueHistoryRow {
   created_at: string;
 }
 
+/** 単発の支出(手動記録)。毎月かかる費用は Site.monthly_cost */
+export interface ExpenseRow {
+  id: string;
+  site_id: string;
+  user_id: string;
+  date: string;
+  amount: number;
+  memo: string;
+  created_at: string;
+}
+
 export interface PvHistoryRow {
   id: string;
   site_id: string;

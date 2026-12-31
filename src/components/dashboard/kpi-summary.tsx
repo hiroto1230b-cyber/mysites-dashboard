@@ -62,7 +62,7 @@ export function KpiSummary(props: KpiSummaryProps) {
           { label: "本日のPV", value: formatNumber(props.totalPvToday) },
           { label: "今月の収益合計", value: `¥${formatNumber(props.totalRevenue)}` },
           {
-            label: "月の損益",
+            label: "今月の損益",
             value: orNull(props.totalProfit, (n) => `${n >= 0 ? "+" : "−"}¥${formatNumber(Math.abs(n))}`),
             emptyLabel: "未設定",
             note:

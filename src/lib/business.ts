@@ -26,27 +26,31 @@ export function monthlyRevenueBasis(site: Site): { amount: number; label: string
 
 export interface ProfitSummary {
   cost: number;
+  /** 今月の単発支出の合計 */
+  oneOff: number;
   revenue: number;
   revenueLabel: string;
+  /** 今月の損益(単発支出も引いた額) */
   profit: number;
-  /** 黒字までに足りない額。黒字なら 0 */
+  /** 毎月の収支が黒字になるまでに足りない額。黒字なら 0。毎月は続かない単発支出は含めない */
   shortfall: number;
   /** 黒字までにあと何契約必要か。単価が未設定なら null */
   contractsNeeded: number | null;
 }
 
 /** 月額コストが未設定なら損益は出せないので null */
-export function profitSummary(site: Site): ProfitSummary | null {
+export function profitSummary(site: Site, oneOff = 0): ProfitSummary | null {
   const cost = num(site.monthly_cost);
   if (cost === null) return null;
 
   const { amount: revenue, label: revenueLabel } = monthlyRevenueBasis(site);
-  const profit = revenue - cost;
+  const profit = revenue - cost - oneOff;
   const shortfall = Math.max(cost - revenue, 0);
   const unitPrice = num(site.unit_price);
 
   return {
     cost,
+    oneOff,
     revenue,
     revenueLabel,
     profit,

@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { computePvPeriods } from "@/lib/pv";
 import { buildAlerts } from "@/lib/alerts";
 import { PILLAR_LABEL, PILLAR_ORDER, profitSummary } from "@/lib/business";
-import type { PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
+import { oneOffThisMonthBySite, todayInJapan } from "@/lib/expenses";
+import type { ExpenseRow, PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
 
 /** 値を報告しているサイトだけを合計する。1つも報告していなければ null(未計測) */
 function sumReported(sites: Site[], pick: (s: Site) => number | null): number | null {
@@ -25,7 +26,7 @@ export default async function DashboardPage() {
   const since = new Date();
   since.setDate(since.getDate() - DAILY_HISTORY_DAYS);
 
-  const [{ data: sites }, { data: revenueHistory }, { data: pvHistory }, { data: pvDaily }] =
+  const [{ data: sites }, { data: revenueHistory }, { data: pvHistory }, { data: pvDaily }, { data: expenses }] =
     await Promise.all([
       supabase.from("sites").select("*").order("created_at", { ascending: true }),
       supabase.from("revenue_history").select("*").order("year_month", { ascending: true }),
@@ -35,6 +36,7 @@ export default async function DashboardPage() {
         .select("*")
         .gte("date", since.toISOString().slice(0, 10))
         .order("date", { ascending: true }),
+      supabase.from("expenses").select("*").gte("date", `${todayInJapan().slice(0, 7)}-01`),
     ]);
 
   const siteList = (sites ?? []) as Site[];
@@ -48,7 +50,8 @@ export default async function DashboardPage() {
   const totalPvToday = siteList.reduce((sum, s) => sum + s.pv_today, 0);
   const totalRevenue = siteList.reduce((sum, s) => sum + s.revenue, 0);
 
-  const profits = siteList.map(profitSummary).filter((p) => p !== null);
+  const oneOffBySite = oneOffThisMonthBySite((expenses ?? []) as ExpenseRow[]);
+  const profits = siteList.map((s) => profitSummary(s, oneOffBySite[s.id])).filter((p) => p !== null);
   const totalProfit = profits.length === 0 ? null : profits.reduce((sum, p) => sum + p.profit, 0);
 
   // 柱が1つも設定されていなければ、今まで通り1つの一覧で出す
@@ -95,7 +98,7 @@ export default async function DashboardPage() {
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.sites.map((site) => (
-                <SiteCard key={site.id} site={site} pvPeriods={pvPeriods[site.id]} />
+                <SiteCard key={site.id} site={site} pvPeriods={pvPeriods[site.id]} oneOff={oneOffBySite[site.id]} />
               ))}
             </div>
           </section>

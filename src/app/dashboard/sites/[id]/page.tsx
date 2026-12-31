@@ -7,8 +7,10 @@ import { RevenueHistoryList } from "@/components/dashboard/revenue-history-list"
 import { TrafficSourcesCard } from "@/components/dashboard/traffic-sources-card";
 import { BusinessHealthCard } from "@/components/dashboard/business-health-card";
 import { BusinessTrendChart } from "@/components/dashboard/business-trend-chart";
+import { ExpenseList } from "@/components/dashboard/expense-list";
+import { oneOffThisMonthBySite } from "@/lib/expenses";
 import { computePvPeriods } from "@/lib/pv";
-import type { MetricsDailyRow, PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
+import type { ExpenseRow, MetricsDailyRow, PvDailyRow, PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
 
 export default async function SiteDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,6 +27,7 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
     { data: pvHistory },
     { data: pvDaily },
     { data: metricsDaily },
+    { data: expenses },
   ] = await Promise.all([
     supabase.from("sites").select("*").eq("id", id).single(),
     supabase.from("revenue_history").select("*").eq("site_id", id).order("year_month", { ascending: true }),
@@ -32,6 +35,7 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
     supabase.from("pv_daily").select("*").eq("site_id", id).gte("date", sinceDate).order("date", { ascending: true }),
     // metrics_daily のテーブルが無い(SQL未実行)ときは data が null になり、グラフは出ない
     supabase.from("metrics_daily").select("*").eq("site_id", id).gte("date", sinceDate).order("date", { ascending: true }),
+    supabase.from("expenses").select("*").eq("site_id", id).order("date", { ascending: false }).order("created_at", { ascending: false }),
   ]);
 
   if (error || !site) {
@@ -43,6 +47,8 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
   const pvHistoryList = (pvHistory ?? []) as PvHistoryRow[];
   const pvDailyList = (pvDaily ?? []) as PvDailyRow[];
   const metricsList = (metricsDaily ?? []) as MetricsDailyRow[];
+  const expenseList = expenses as ExpenseRow[] | null;
+  const oneOff = oneOffThisMonthBySite(expenseList ?? [])[siteRow.id] ?? 0;
   const pvPeriods = computePvPeriods([siteRow], pvDailyList, pvHistoryList);
 
   return (
@@ -50,7 +56,7 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
       <SiteDetailView site={siteRow} pvPeriods={pvPeriods[siteRow.id]} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <BusinessHealthCard site={siteRow} />
+        <BusinessHealthCard site={siteRow} oneOff={oneOff} />
         <BusinessTrendChart rows={metricsList} />
       </div>
 
@@ -66,6 +72,7 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RevenueHistoryList revenueHistory={revenueList} />
+        <ExpenseList site={siteRow} expenses={expenseList} />
         {siteRow.traffic_sources && <TrafficSourcesCard sources={siteRow.traffic_sources} />}
       </div>
     </div>
