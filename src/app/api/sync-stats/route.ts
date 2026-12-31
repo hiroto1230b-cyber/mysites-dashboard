@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const siteId: string | undefined = body?.siteId;
 
+  // error も対象に含める。外すと、一度失敗したサイトが二度と同期されず復旧できない。
   // 停止中(inactive)のサイトは、全体同期・個別同期のどちらでも対象外にする。
   // ここで除外しないと、個別の「このサイトを同期」ボタンから停止設定が
   // すり抜けてしまう(syncSite側でstatusをactiveに戻すこととも連動する不具合だった)。
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     .from("sites")
     .select("id, user_id, status, custom_api_url, api_secret_key")
     .eq("user_id", user.id)
-    .eq("status", "active" as const);
+    .in("status", ["active", "error"]);
 
   if (siteId) {
     query = query.eq("id", siteId);
