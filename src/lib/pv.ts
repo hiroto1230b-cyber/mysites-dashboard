@@ -8,6 +8,12 @@ export interface PeriodValue {
   previous: number | null;
 }
 
+/**
+ * この月から pv_history は「その月の1日からの合計」。
+ * これより前の月は、その月の最後の同期時点での「直近30日の合計」が入っている。
+ */
+export const MONTHLY_TOTAL_SINCE = "2027-01";
+
 export type SitePvPeriods = Record<PvPeriod, PeriodValue>;
 
 // pv_daily.date は同期時のサーバー日付(YYYY-MM-DD)で入っているので、同じ形式の文字列で比較する。

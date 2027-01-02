@@ -105,17 +105,28 @@ export async function syncSite(
 
     const monthStart = currentMonthStart();
 
-    await supabase.from("pv_history").upsert(
-      { site_id: site.id, user_id: site.user_id, year_month: monthStart, pv: data.pv },
-      { onConflict: "site_id,year_month" }
-    );
-
     // 週次表示のため、本日分のpv_todayを日付ごとに蓄積する。
     // 1日に複数回同期しても同じ日付の行は上書きされる(その日最後の値になる)。
     await supabase.from("pv_daily").upsert(
       { site_id: site.id, user_id: site.user_id, date: todayDate(), pv_today: data.pv_today ?? 0 },
       { onConflict: "site_id,date" }
     );
+
+    // 月次は、その月の1日からの日次PVの合計を入れる(直近30日のPVを入れると、月初に前月分が混ざる)。
+    // 合計を読めなかったときは書かない: 誤った値で上書きするより、前回の値を残す
+    const { data: monthRows } = await supabase
+      .from("pv_daily")
+      .select("pv_today")
+      .eq("site_id", site.id)
+      .gte("date", monthStart)
+      .lte("date", todayDate());
+    if (monthRows && monthRows.length > 0) {
+      const monthPv = monthRows.reduce((sum, r) => sum + Number(r.pv_today), 0);
+      await supabase.from("pv_history").upsert(
+        { site_id: site.id, user_id: site.user_id, year_month: monthStart, pv: monthPv },
+        { onConflict: "site_id,year_month" }
+      );
+    }
 
     // MRR・有料会員などの推移を見るため、本日分の事業指標を記録する。
     // 報告していない指標は null(0 と区別する)。結果は見ない: 記録の失敗で同期全体を失敗扱いにしない

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Bar,
+  Cell,
   ComposedChart,
   Line,
   LabelList,
@@ -15,6 +16,7 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MONTHLY_TOTAL_SINCE } from "@/lib/pv";
 import type { PvHistoryRow, RevenueHistoryRow, Site } from "@/types/site";
 
 interface MonthlyTrendChartProps {
@@ -69,9 +71,11 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
             ? null
             : Array.from(revenueBySite.values()).reduce((sum, v) => sum + v, 0);
 
-      return { month: formatMonthLabel(month), pv, revenue };
+      return { month: formatMonthLabel(month), pv, revenue, isRolling: month < MONTHLY_TOTAL_SINCE };
     });
   }, [pvHistory, revenueHistory, selected]);
+
+  const hasRolling = chartData.some((d) => d.isRolling);
 
   return (
     <Card className="shadow-sm">
@@ -129,18 +133,21 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
                 label={{ value: "収益", angle: 90, position: "insideRight", fontSize: 11, fill: "#8e8e93" }}
               />
               <Tooltip
-                formatter={(value, name) =>
+                formatter={(value, name, item) =>
                   name === "revenue"
                     ? [`¥${new Intl.NumberFormat("ja-JP").format(Number(value))}`, "収益"]
-                    : [new Intl.NumberFormat("ja-JP").format(Number(value)), "PV(30日)"]
+                    : [new Intl.NumberFormat("ja-JP").format(Number(value)), item.payload.isRolling ? "PV(直近30日)" : "PV(月の合計)"]
                 }
                 contentStyle={{ borderRadius: 12, borderColor: "var(--border)", backgroundColor: "var(--popover)", color: "var(--popover-foreground)", fontSize: 12 }}
               />
               <Legend
-                formatter={(value) => (value === "revenue" ? "収益" : "PV(30日)")}
+                formatter={(value) => (value === "revenue" ? "収益" : "PV")}
                 wrapperStyle={{ fontSize: 12 }}
               />
               <Bar yAxisId="pv" dataKey="pv" fill="#34c759" radius={[6, 6, 0, 0]} barSize={28}>
+                {chartData.map((d) => (
+                  <Cell key={d.month} fillOpacity={d.isRolling ? 0.45 : 1} />
+                ))}
                 <LabelList
                   dataKey="pv"
                   position="top"
@@ -159,6 +166,11 @@ export function MonthlyTrendChart({ sites, revenueHistory, pvHistory, fixedSiteI
               />
             </ComposedChart>
           </ResponsiveContainer>
+        )}
+        {hasRolling && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            濃い棒はその月の合計(今月は最後の同期まで)。薄い棒は2026年12月以前で、当時の直近30日の合計です。
+          </p>
         )}
       </CardContent>
     </Card>
